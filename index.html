@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Biblioteca | Open Source Spanish Education</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #141414;
+      --border: #222;
+      --text: #e8e8e8;
+      --muted: #888;
+      --accent: #c9a84c;
+      --accent-dim: #8a6f30;
+      --link: #c9a84c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Georgia', serif;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* NAV */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+    }
+    .nav-brand {
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      font-style: italic;
+    }
+    .nav-brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      color: var(--muted);
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-family: sans-serif;
+    }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-links a.active { color: var(--accent); }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* HERO */
+    .hero {
+      max-width: 720px;
+      margin: 5rem auto 4rem;
+      padding: 0 2rem;
+      text-align: center;
+    }
+    .hero-logo {
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: sans-serif;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: normal;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-family: sans-serif;
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+    .hero-tagline {
+      font-style: italic;
+      color: var(--accent);
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      border-left: 2px solid var(--accent-dim);
+      padding-left: 1rem;
+      text-align: left;
+      display: inline-block;
+    }
+    .hero-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+      font-family: sans-serif;
+      line-height: 1.8;
+    }
+    .hero-cta {
+      display: inline-flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      padding: 0.6rem 1.4rem;
+      font-family: sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      cursor: pointer;
+      background: transparent;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn:hover { background: var(--accent); color: #000; text-decoration: none; }
+    .btn-ghost { border-color: var(--border); color: var(--muted); }
+    .btn-ghost:hover { background: var(--border); color: var(--text); }
+
+    /* LEVEL BADGE */
+    .level-badge {
+      display: inline-block;
+      font-family: sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border: 1px solid var(--accent-dim);
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .level-badge.you { border-color: #4caf8a; color: #4caf8a; }
+
+    /* SECTION */
+    section {
+      max-width: 900px;
+      margin: 0 auto 4rem;
+      padding: 0 2rem;
+    }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-header h2 {
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-family: sans-serif;
+      color: var(--muted);
+      font-weight: normal;
+    }
+    .section-header .tagline {
+      font-style: italic;
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+    .section-count {
+      margin-left: auto;
+      font-family: sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* TRACKS GRID */
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .track-card {
+      background: var(--bg);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .track-card:hover { background: var(--surface); }
+    .track-num {
+      font-family: sans-serif;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+    .track-card h3 {
+      font-size: 1.05rem;
+      font-weight: normal;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+    .track-card p {
+      font-family: sans-serif;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* RESOURCE LIST */
+    .resource-list { list-style: none; }
+    .resource-list li {
+      border-bottom: 1px solid var(--border);
+    }
+    .resource-list li:last-child { border-bottom: none; }
+    .resource-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      padding: 0.65rem 0;
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: color 0.12s;
+    }
+    .resource-list a:hover { color: var(--accent); text-decoration: none; }
+    .resource-list a::before {
+      content: '›';
+      color: var(--accent-dim);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .resource-tag {
+      margin-left: auto;
+      font-family: sans-serif;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    /* CURRICULUM PAGE */
+    .curriculum-intro {
+      max-width: 640px;
+      margin: 3rem auto 3rem;
+      padding: 0 2rem;
+      text-align: center;
+    }
+    .curriculum-intro h1 {
+      font-size: 1.8rem;
+      font-weight: normal;
+      margin-bottom: 0.75rem;
+    }
+    .curriculum-intro p {
+      font-family: sans-serif;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .you-are-here {
+      display: inline-block;
+      margin-top: 1rem;
+      font-family: sans-serif;
+      font-size: 0.82rem;
+      color: #4caf8a;
+      border: 1px solid #4caf8a44;
+      padding: 0.3rem 0.8rem;
+    }
+
+    .level-block {
+      max-width: 900px;
+      margin: 0 auto 0;
+      padding: 0 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .level-block:last-of-type { border-bottom: none; }
+    .level-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.2rem;
+      padding: 1.8rem 0 1rem;
+      cursor: pointer;
+    }
+    .level-num {
+      font-family: sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      min-width: 3.5rem;
+    }
+    .level-title {
+      font-size: 1.1rem;
+      font-weight: normal;
+    }
+    .level-desc {
+      font-family: sans-serif;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-left: auto;
+      text-align: right;
+      max-width: 260px;
+    }
+    .level-expand-icon {
+      color: var(--muted);
+      font-size: 0.8rem;
+      transition: transform 0.2s;
+    }
+    .level-block.open .level-expand-icon { transform: rotate(90deg); }
+    .level-body {
+      display: none;
+      padding-bottom: 1.5rem;
+    }
+    .level-block.open .level-body { display: block; }
+    .level-resources { list-style: none; margin-top: 0.5rem; }
+    .level-resources li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .level-resources li:last-child { border-bottom: none; }
+    .level-resources li::before {
+      content: '›';
+      color: var(--accent-dim);
+    }
+    .res-meta {
+      margin-left: auto;
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+    .tag {
+      font-family: sans-serif;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.4rem;
+    }
+    .tag.free { border-color: #4caf8a44; color: #4caf8a; }
+    .tag.paid { border-color: #c9a84c44; color: var(--accent-dim); }
+
+    /* TRACK PAGE */
+    .track-page-header {
+      max-width: 720px;
+      margin: 3rem auto 3rem;
+      padding: 0 2rem;
+    }
+    .track-page-header .back {
+      font-family: sans-serif;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .track-page-header .back:hover { color: var(--text); }
+    .track-page-header h1 {
+      font-size: 2rem;
+      font-weight: normal;
+      margin-bottom: 0.5rem;
+    }
+    .track-page-header p {
+      font-family: sans-serif;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2.5rem;
+      border-top: 1px solid var(--border);
+      font-family: sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 600px) {
+      .tracks-grid { grid-template-columns: 1fr; }
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { gap: 1rem; }
+      .level-desc { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>La</span> Biblioteca</div>
+  <div class="nav-links">
+    <a href="#" class="active" onclick="showPage('home',this)">Home</a>
+    <a href="#" onclick="showPage('curriculum',this)">Curriculum</a>
+    <a href="#" onclick="showPage('tracks',this)">Tracks</a>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-logo">La Biblioteca · Open Source Spanish Education</div>
+    <h1>La Biblioteca</h1>
+    <div class="hero-sub">A personal curriculum for learning Spanish</div>
+    <div class="hero-tagline">From hola to fluency — one resource at a time.</div>
+    <p class="hero-desc">
+      A free, structured curriculum for learning Spanish from the ground up.<br>
+      40+ resources across 8 progressive levels — apps, books, podcasts, and native content.
+    </p>
+    <div class="hero-cta">
+      <a class="btn" href="#" onclick="showPage('curriculum',document.querySelector('.nav-links a:nth-child(2)'))">Start the Curriculum</a>
+      <a class="btn btn-ghost" href="#" onclick="showPage('tracks',document.querySelector('.nav-links a:nth-child(3)'))">Browse by Track</a>
+    </div>
+  </div>
+
+  <!-- TRACKS -->
+  <section>
+    <div class="section-header">
+      <h2>Choose Your Track</h2>
+      <span class="tagline">_ Four paths through the curriculum</span>
+    </div>
+    <div class="tracks-grid">
+      <div class="track-card" onclick="showTrack('structured')">
+        <div class="track-num">I</div>
+        <h3>The Structured Learner</h3>
+        <p>Textbooks, grammar rules, and progressive exercises</p>
+      </div>
+      <div class="track-card" onclick="showTrack('immersion')">
+        <div class="track-num">II</div>
+        <h3>The Immersion Learner</h3>
+        <p>Podcasts, TV, and comprehensible input from day one</p>
+      </div>
+      <div class="track-card" onclick="showTrack('conversationalist')">
+        <div class="track-num">III</div>
+        <h3>The Conversationalist</h3>
+        <p>Speaking practice, tutors, and language exchange</p>
+      </div>
+      <div class="track-card" onclick="showTrack('reader')">
+        <div class="track-num">IV</div>
+        <h3>The Reader</h3>
+        <p>Graded readers, classic literature, and Spanish news</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BROWSE BY TOPIC -->
+  <section>
+    <div class="section-header">
+      <h2>Browse by Topic</h2>
+      <span class="tagline">_ Explore by resource type</span>
+    </div>
+
+    <div class="section-header" style="margin-top:2rem;">
+      <h2>Apps & Tools</h2>
+      <span class="section-count">5 resources</span>
+    </div>
+    <ul class="resource-list">
+      <li><a href="#">Language Transfer — Complete Spanish <span class="resource-tag">App · Free</span></a></li>
+      <li><a href="#">Anki — Spaced Repetition Flashcards <span class="resource-tag">App · Free</span></a></li>
+      <li><a href="#">Duolingo — Daily Habit Builder <span class="resource-tag">App · Free</span></a></li>
+      <li><a href="#">italki — Find a Spanish Tutor <span class="resource-tag">Platform · Paid</span></a></li>
+      <li><a href="#">SpanishDict — Dictionary & Conjugator <span class="resource-tag">Tool · Free</span></a></li>
+    </ul>
+
+    <div class="section-header" style="margin-top:2rem;">
+      <h2>Podcasts</h2>
+      <span class="section-count">5 resources</span>
+    </div>
+    <ul class="resource-list">
+      <li><a href="#">Dreaming Spanish — Comprehensible Input Podcast <span class="resource-tag">Podcast · Free</span></a></li>
+      <li><a href="#">Coffee Break Spanish — Structured Lessons <span class="resource-tag">Podcast · Free</span></a></li>
+      <li><a href="#">Notes in Spanish — Real Conversations <span class="resource-tag">Podcast · Free</span></a></li>
+      <li><a href="#">Español con Juan — Grammar & Vocabulary <span class="resource-tag">Podcast · Free</span></a></li>
+      <li><a href="#">SpanishPod101 — Beginner to Advanced <span class="resource-tag">Podcast · Freemium</span></a></li>
+    </ul>
+
+    <div class="section-header" style="margin-top:2rem;">
+      <h2>Books & Textbooks</h2>
+      <span class="section-count">6 resources</span>
+    </div>
+    <ul class="resource-list">
+      <li><a href="#">A Frequency Dictionary of Spanish — Davies <span class="resource-tag">Book · Paid</span></a></li>
+      <li><a href="#">Practice Makes Perfect: Spanish Grammar <span class="resource-tag">Book · Paid</span></a></li>
+      <li><a href="#">Assimil Spanish with Ease <span class="resource-tag">Book · Paid</span></a></li>
+      <li><a href="#">Short Stories in Spanish — Olly Richards <span class="resource-tag">Book · Paid</span></a></li>
+      <li><a href="#">Cien años de soledad — García Márquez <span class="resource-tag">Literature · Paid</span></a></li>
+      <li><a href="#">La sombra del viento — Zafón <span class="resource-tag">Literature · Paid</span></a></li>
+    </ul>
+
+    <div class="section-header" style="margin-top:2rem;">
+      <h2>TV, Film & Native Content</h2>
+      <span class="section-count">6 resources</span>
+    </div>
+    <ul class="resource-list">
+      <li><a href="#">Dreaming Spanish — YouTube Channel <span class="resource-tag">YouTube · Free</span></a></li>
+      <li><a href="#">Extra en Español — Beginner TV Series <span class="resource-tag">TV · Free</span></a></li>
+      <li><a href="#">La Casa de Papel — Intermediate Drama <span class="resource-tag">TV · Streaming</span></a></li>
+      <li><a href="#">Club de Cuervos — Mexican Comedy <span class="resource-tag">TV · Streaming</span></a></li>
+      <li><a href="#">BBC Mundo — Spanish News <span class="resource-tag">News · Free</span></a></li>
+      <li><a href="#">El País — Spanish Newspaper <span class="resource-tag">News · Freemium</span></a></li>
+    </ul>
+  </section>
+</div>
+
+<!-- CURRICULUM PAGE -->
+<div id="page-curriculum" class="page">
+  <div class="curriculum-intro">
+    <h1>The Curriculum</h1>
+    <p>8 progressive levels, from absolute basics to native-level fluency. Start at your level and move forward.</p>
+    <div class="you-are-here">↓ You are here — Level 2 (Rusty Beginner)</div>
+  </div>
+
+  <!-- LEVEL 1 -->
+  <div class="level-block" onclick="toggleLevel(this)">
+    <div class="level-header">
+      <div class="level-num">Level 1</div>
+      <div class="level-title">Foundations</div>
+      <div class="level-desc">Alphabet, sounds, first words</div>
+      <div class="level-expand-icon">›</div>
+    </div>
+    <div class="level-body">
+      <ul class="level-resources">
+        <li>Language Transfer — Complete Spanish (audio course, 40 tracks) <div class="res-meta"><span class="tag free">Free</span><span class="tag">App</span></div></li>
+        <li>Duolingo — Spanish (first 3 units) <div class="res-meta"><span class="tag free">Free</span><span class="tag">App</span></div></li>
+        <li>SpanishDict — Pronunciation Guide <div class="res-meta"><span class="tag free">Free</span><span class="tag">Tool</span></div></li>
+        <li>Extra en Español — Episodes 1–4 <div class="res-meta"><span class="tag free">Free</span><span class="tag">TV</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- LEVEL 2 — YOU ARE HERE -->
+  <div class="level-block open" onclick="toggleLevel(this)">
+    <div class="level-header">
+      <div class="level-num">Level 2 <span class="level-badge you" style="margin-left:0.4rem;font-size:0.6rem;padding:0.1rem 0.35rem;">You</span></div>
+      <div class="level-title">Survival Spanish</div>
+      <div class="level-desc">Greetings, numbers, basic sentences</div>
+      <div class="level-expand-icon">›</div>
+    </div>
+    <div class="level-body">
+      <ul class="level-resources">
+        <li>Language Transfer — Complete Spanish (finish all 40 tracks) <div class="res-meta"><span class="tag free">Free</span><span class="tag">App</span></div></li>
+        <li>Coffee Break Spanish — Season 1 <div class="res-meta"><span class="tag free">Free</span><span class="tag">Podcast</span></div></li>
+        <li>Anki — Top 500 Spanish Words Deck <div class="res-meta"><span class="tag free">Free</span><span class="tag">Flashcards</span></div></li>
+        <li>Dreaming Spanish — Beginner Playlist <div class="res-meta"><span class="tag free">Free</span><span class="tag">YouTube</span></div></li>
+        <li>Extra en Español — Full Series <div class="res-meta"><span class="tag free">Free</span><span class="tag">TV</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- LEVEL 3 -->
+  <div class="level-block" onclick="toggleLevel(this)">
+    <div class="level-header">
+      <div class="level-num">Level 3</div>
+      <div class="level-title">Core Grammar</div>
+      <div class="level-desc">Present tense, ser vs. estar, articles</div>
+      <div class="level-expand-icon">›</div>
+    </div>
+    <div class="level-body">
+      <ul class="level-resources">
+        <li>Practice Makes Perfect: Spanish Grammar (Chapters 1–8) <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Book</span></div></li>
+        <li>Coffee Break Spanish — Season 2 <div class="res-meta"><span class="tag free">Free</span><span class="tag">Podcast</span></div></li>
+        <li>Anki — Top 1000 Spanish Words Deck <div class="res-meta"><span class="tag free">Free</span><span class="tag">Flashcards</span></div></li>
+        <li>Notes in Spanish — Beginner Series <div class="res-meta"><span class="tag free">Free</span><span class="tag">Podcast</span></div></li>
+        <li>Español con Juan — Present Tense Playlist <div class="res-meta"><span class="tag free">Free</span><span class="tag">YouTube</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- LEVEL 4 -->
+  <div class="level-block" onclick="toggleLevel(this)">
+    <div class="level-header">
+      <div class="level-num">Level 4</div>
+      <div class="level-title">Building Vocabulary</div>
+      <div class="level-desc">1,000 most common words, thematic vocab</div>
+      <div class="level-expand-icon">›</div>
+    </div>
+    <div class="level-body">
+      <ul class="level-resources">
+        <li>A Frequency Dictionary of Spanish — Davies (Units 1–20) <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Book</span></div></li>
+        <li>Short Stories in Spanish — Olly Richards <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Book</span></div></li>
+        <li>Dreaming Spanish — Pre-Intermediate Playlist <div class="res-meta"><span class="tag free">Free</span><span class="tag">YouTube</span></div></li>
+        <li>Notes in Spanish — Intermediate Series <div class="res-meta"><span class="tag free">Free</span><span class="tag">Podcast</span></div></li>
+        <li>Anki — Frequency List 1000–2000 <div class="res-meta"><span class="tag free">Free</span><span class="tag">Flashcards</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- LEVEL 5 -->
+  <div class="level-block" onclick="toggleLevel(this)">
+    <div class="level-header">
+      <div class="level-num">Level 5</div>
+      <div class="level-title">Intermediate Grammar</div>
+      <div class="level-desc">Preterite, imperfect, reflexives</div>
+      <div class="level-expand-icon">›</div>
+    </div>
+    <div class="level-body">
+      <ul class="level-resources">
+        <li>Practice Makes Perfect: Spanish Grammar (Chapters 9–18) <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Book</span></div></li>
+        <li>Coffee Break Spanish — Season 3 <div class="res-meta"><span class="tag free">Free</span><span class="tag">Podcast</span></div></li>
+        <li>Español con Juan — Past Tenses Playlist <div class="res-meta"><span class="tag free">Free</span><span class="tag">YouTube</span></div></li>
+        <li>Club de Cuervos — Episodes 1–6 (Spanish subtitles) <div class="res-meta"><span class="tag paid">Streaming</span><span class="tag">TV</span></div></li>
+        <li>italki — First conversation session <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Speaking</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- LEVEL 6 -->
+  <div class="level-block" onclick="toggleLevel(this)">
+    <div class="level-header">
+      <div class="level-num">Level 6</div>
+      <div class="level-title">Conversational Fluency</div>
+      <div class="level-desc">Speaking, listening, real interactions</div>
+      <div class="level-expand-icon">›</div>
+    </div>
+    <div class="level-body">
+      <ul class="level-resources">
+        <li>italki — Weekly conversation sessions <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Speaking</span></div></li>
+        <li>Notes in Spanish — Advanced Series <div class="res-meta"><span class="tag free">Free</span><span class="tag">Podcast</span></div></li>
+        <li>La Casa de Papel — Season 1 (Spanish audio + subtitles) <div class="res-meta"><span class="tag paid">Streaming</span><span class="tag">TV</span></div></li>
+        <li>Dreaming Spanish — Intermediate Playlist <div class="res-meta"><span class="tag free">Free</span><span class="tag">YouTube</span></div></li>
+        <li>BBC Mundo — Daily headlines (15 min/day) <div class="res-meta"><span class="tag free">Free</span><span class="tag">News</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- LEVEL 7 -->
+  <div class="level-block" onclick="toggleLevel(this)">
+    <div class="level-header">
+      <div class="level-num">Level 7</div>
+      <div class="level-title">Advanced Expression</div>
+      <div class="level-desc">Subjunctive, idioms, complex structure</div>
+      <div class="level-expand-icon">›</div>
+    </div>
+    <div class="level-body">
+      <ul class="level-resources">
+        <li>Assimil Spanish with Ease — Second wave <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Book</span></div></li>
+        <li>Español con Juan — Subjunctive Playlist <div class="res-meta"><span class="tag free">Free</span><span class="tag">YouTube</span></div></li>
+        <li>La sombra del viento — Carlos Ruiz Zafón <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Literature</span></div></li>
+        <li>El País — Opinion & Culture sections <div class="res-meta"><span class="tag free">Free</span><span class="tag">News</span></div></li>
+        <li>Coffee Break Spanish — Season 4 <div class="res-meta"><span class="tag free">Free</span><span class="tag">Podcast</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- LEVEL 8 -->
+  <div class="level-block" onclick="toggleLevel(this)">
+    <div class="level-header">
+      <div class="level-num">Level 8</div>
+      <div class="level-title">Native Immersion</div>
+      <div class="level-desc">Literature, authentic media, mastery</div>
+      <div class="level-expand-icon">›</div>
+    </div>
+    <div class="level-body">
+      <ul class="level-resources">
+        <li>Cien años de soledad — Gabriel García Márquez <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Literature</span></div></li>
+        <li>El País — Full newspaper reading habit <div class="res-meta"><span class="tag free">Freemium</span><span class="tag">News</span></div></li>
+        <li>La Casa de Papel — No subtitles <div class="res-meta"><span class="tag paid">Streaming</span><span class="tag">TV</span></div></li>
+        <li>Dreaming Spanish — Advanced Native Content <div class="res-meta"><span class="tag free">Free</span><span class="tag">YouTube</span></div></li>
+        <li>A Frequency Dictionary of Spanish — Full reference <div class="res-meta"><span class="tag paid">Paid</span><span class="tag">Reference</span></div></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- TRACKS PAGE -->
+<div id="page-tracks" class="page">
+  <div id="tracks-home">
+    <div class="curriculum-intro">
+      <h1>Learning Tracks</h1>
+      <p>Four paths through the same material. Choose what fits your style — or combine them.</p>
+    </div>
+    <section>
+      <div class="tracks-grid">
+        <div class="track-card" onclick="showTrack('structured')">
+          <div class="track-num">I</div>
+          <h3>The Structured Learner</h3>
+          <p>Textbooks, grammar rules, and progressive exercises. Best if you like knowing the "why" behind the language.</p>
+        </div>
+        <div class="track-card" onclick="showTrack('immersion')">
+          <div class="track-num">II</div>
+          <h3>The Immersion Learner</h3>
+          <p>Podcasts, TV, and comprehensible input. Absorb Spanish naturally by consuming massive amounts of it.</p>
+        </div>
+        <div class="track-card" onclick="showTrack('conversationalist')">
+          <div class="track-num">III</div>
+          <h3>The Conversationalist</h3>
+          <p>Speaking practice, live tutors, and language exchange. Learn by doing — uncomfortable but fast.</p>
+        </div>
+        <div class="track-card" onclick="showTrack('reader')">
+          <div class="track-num">IV</div>
+          <h3>The Reader</h3>
+          <p>Graded readers, Spanish novels, and news. Build deep vocabulary and intuition through text.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TRACK DETAIL -->
+  <div id="track-detail" style="display:none;">
+    <div class="track-page-header">
+      <div class="back" onclick="document.getElementById('tracks-home').style.display='block';document.getElementById('track-detail').style.display='none';">← All Tracks</div>
+      <h1 id="track-detail-title"></h1>
+      <p id="track-detail-desc"></p>
+    </div>
+    <section>
+      <ul class="resource-list" id="track-detail-list"></ul>
+    </section>
+  </div>
+</div>
+
+<footer>La Biblioteca | Open Source Spanish Education | 2026</footer>
+
+<script>
+  const trackData = {
+    structured: {
+      title: 'I. The Structured Learner',
+      desc: 'Textbooks, grammar rules, and progressive exercises. Work through language systematically.',
+      resources: [
+        { name: 'Language Transfer — Complete Spanish', tag: 'App · Free' },
+        { name: 'Practice Makes Perfect: Spanish Grammar', tag: 'Book · Paid' },
+        { name: 'Coffee Break Spanish — Seasons 1–4', tag: 'Podcast · Free' },
+        { name: 'Español con Juan — Grammar Playlists', tag: 'YouTube · Free' },
+        { name: 'Assimil Spanish with Ease', tag: 'Book · Paid' },
+        { name: 'A Frequency Dictionary of Spanish', tag: 'Book · Paid' },
+        { name: 'SpanishDict — Conjugator & Reference', tag: 'Tool · Free' },
+      ]
+    },
+    immersion: {
+      title: 'II. The Immersion Learner',
+      desc: 'Comprehensible input — podcasts, video, and native content pitched at your level.',
+      resources: [
+        { name: 'Dreaming Spanish — Full YouTube Channel', tag: 'YouTube · Free' },
+        { name: 'Extra en Español — Beginner TV', tag: 'TV · Free' },
+        { name: 'Notes in Spanish — Beginner to Advanced', tag: 'Podcast · Free' },
+        { name: 'Club de Cuervos', tag: 'TV · Streaming' },
+        { name: 'La Casa de Papel', tag: 'TV · Streaming' },
+        { name: 'BBC Mundo — Spanish News', tag: 'News · Free' },
+        { name: 'SpanishPod101', tag: 'Podcast · Freemium' },
+      ]
+    },
+    conversationalist: {
+      title: 'III. The Conversationalist',
+      desc: 'Speaking-first approach. Get uncomfortable early and improve through real interaction.',
+      resources: [
+        { name: 'italki — Find a Spanish Tutor', tag: 'Platform · Paid' },
+        { name: 'Language Transfer — Complete Spanish', tag: 'App · Free' },
+        { name: 'Coffee Break Spanish — Conversation Focus', tag: 'Podcast · Free' },
+        { name: 'Notes in Spanish — Real Conversations', tag: 'Podcast · Free' },
+        { name: 'Duolingo — Speaking Exercises', tag: 'App · Free' },
+        { name: 'HelloTalk — Language Exchange App', tag: 'App · Free' },
+      ]
+    },
+    reader: {
+      title: 'IV. The Reader',
+      desc: 'Build vocabulary and intuition through graded readers, literature, and news.',
+      resources: [
+        { name: 'Short Stories in Spanish — Olly Richards', tag: 'Book · Paid' },
+        { name: 'A Frequency Dictionary of Spanish', tag: 'Book · Paid' },
+        { name: 'La sombra del viento — Zafón', tag: 'Literature · Paid' },
+        { name: 'Cien años de soledad — García Márquez', tag: 'Literature · Paid' },
+        { name: 'BBC Mundo — Daily Reading Habit', tag: 'News · Free' },
+        { name: 'El País — Spanish Newspaper', tag: 'News · Freemium' },
+        { name: 'Anki — Vocabulary from Reading', tag: 'App · Free' },
+      ]
+    }
+  };
+
+  function showPage(id, link) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    if (link) link.classList.add('active');
+    window.scrollTo(0, 0);
+    return false;
+  }
+
+  function toggleLevel(block) {
+    block.classList.toggle('open');
+  }
+
+  function showTrack(id) {
+    const data = trackData[id];
+    document.getElementById('tracks-home').style.display = 'none';
+    document.getElementById('track-detail').style.display = 'block';
+    document.getElementById('track-detail-title').textContent = data.title;
+    document.getElementById('track-detail-desc').textContent = data.desc;
+    const list = document.getElementById('track-detail-list');
+    list.innerHTML = data.resources.map(r =>
+      `<li><a href="#">${r.name} <span class="resource-tag">${r.tag}</span></a></li>`
+    ).join('');
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
