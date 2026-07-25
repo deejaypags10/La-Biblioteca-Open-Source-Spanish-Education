@@ -65,6 +65,9 @@
   .tag.app{background:rgba(169,139,209,.15);color:var(--purple)}
   .tag.lvl{background:var(--panel2);color:var(--muted);border:1px solid var(--border)}
 
+  .banner{background:linear-gradient(90deg,rgba(232,163,61,.12),transparent);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:.92rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .banner.risk{border-left-color:var(--red)}
+
   /* curriculum */
   .level{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
   .level.current{border-color:var(--accent)}
@@ -98,6 +101,11 @@
   .fc-back{font-size:1.25rem;color:var(--accent)}
   .fc-grades{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
   .fc-grades button{min-width:86px}
+  .speak{background:none;border:1px solid var(--border);border-radius:50%;width:38px;height:38px;color:var(--accent);font-size:1.1rem;cursor:pointer}
+  .speak:hover{border-color:var(--accent)}
+  .verdict{font-size:.95rem;padding:6px 14px;border-radius:99px}
+  .verdict.ok{background:rgba(123,182,98,.15);color:var(--green)}
+  .verdict.no{background:rgba(209,106,90,.15);color:var(--red)}
   .quiz-opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-size:.95rem;cursor:pointer;margin-bottom:10px;font-family:inherit}
   .quiz-opt:hover{border-color:var(--accent)}
   .quiz-opt.right{border-color:var(--green);color:var(--green)}
@@ -130,15 +138,16 @@
 <script>
 'use strict';
 /* ============================================================
-   LA BIBLIOTECA v2 — personal Spanish learning platform
-   Constraint: only YouTube (Premium), Spotify (Premium),
-   Babbel Pro, and free web resources. Nothing paywalled.
+   LA BIBLIOTECA v2.1 — personal Spanish learning platform
+   Only: YouTube (Premium), Spotify (Premium), Babbel Pro,
+   and free web resources. Nothing paywalled.
+   v2.1: bigger deck + reverse cards + audio + typing,
+   level checkpoints, backup nudges, weekly accountability.
    ============================================================ */
 
 const TODAY = () => new Date().toISOString().slice(0,10);
 
 /* ---------- RESOURCE DATABASE ---------- */
-// via: youtube | spotify | babbel | web | app   (all free or already owned)
 const RESOURCES = [
  {id:'babbel', name:'Babbel — Spanish Course', via:'babbel', type:'Course', levels:[1,2,3,4,5], tracks:['structured'], url:'https://my.babbel.com/', desc:'Your structured backbone: progressive lessons, review sessions, and speech recognition. You already pay for Pro — use it daily.'},
  {id:'lt', name:'Language Transfer — Complete Spanish', via:'web', type:'Audio course', levels:[1,2], tracks:['structured','immersion'], url:'https://www.languagetransfer.org/complete-spanish', desc:'90 free audio tracks that teach you to *think* in Spanish. The single best free beginner course. Also on Spotify.'},
@@ -240,7 +249,19 @@ const LEVELS = [
  ]},
 ];
 
-/* ---------- STARTER FLASHCARD DECK ---------- */
+/* ---------- LEVEL CHECKPOINTS: can-do statements ---------- */
+const CANDO = {
+ 1:['I can pronounce the vowels and alphabet correctly','I can greet someone and say goodbye','I can introduce myself (me llamo...)','I can count to 20','I can ask “how do you say...?” in Spanish'],
+ 2:['I can order food and drinks','I can ask prices and handle money','I can tell the time and the date','I can describe myself and my family simply','I can handle basic travel situations (directions, tickets)'],
+ 3:['I can conjugate regular -ar/-er/-ir verbs in the present','I can use ser vs. estar correctly most of the time','I can describe my daily routine','I can form questions and negatives','I can follow slow, clear speech about familiar topics'],
+ 4:['I know most of the 1,000 most common words','I can read short graded texts without a dictionary','I can follow Easy Spanish interviews with subtitles','I can write a short paragraph about my day','I can text-chat with a native speaker'],
+ 5:['I can narrate past events with preterite and imperfect','I can use reflexive verbs and object pronouns','I can follow the Duolingo Spanish Podcast comfortably','I can express opinions and give reasons','I can hold a 10-minute conversation with a patient partner'],
+ 6:['I can hold 30+ minute conversations on everyday topics','I can follow series with Spanish subtitles','I can understand learner podcasts at full speed (Hoy Hablamos)','I can read news headlines daily without translating','I have voice conversations with natives weekly'],
+ 7:['I can use the subjunctive in common patterns','I can follow Radio Ambulante with the transcript','I can express nuance, hypotheticals, and polite disagreement','I can watch native YouTube with strong comprehension','I can read opinion articles in Spanish'],
+ 8:['I can watch native media without subtitles','I can read Spanish literature','I can discuss abstract topics comfortably','Native speakers rarely slow down for me','I sometimes think (or dream) in Spanish'],
+};
+
+/* ---------- STARTER FLASHCARD DECK (~250 pairs, auto-doubled with reverse cards) ---------- */
 const SEED_CARDS = [
  ['hola','hello'],['adiós','goodbye'],['por favor','please'],['gracias','thank you'],
  ['sí / no','yes / no'],['¿cómo estás?','how are you?'],['bien','well / good'],['mal','bad'],
@@ -263,6 +284,53 @@ const SEED_CARDS = [
  ['la izquierda / la derecha','left / right'],['cerca / lejos','near / far'],
  ['el amigo / la amiga','friend'],['la familia','the family'],['el trabajo','work / job'],
  ['la ciudad','the city'],['el país','the country'],['el mundo','the world'],
+ ['uno','one'],['dos','two'],['tres','three'],['cuatro','four'],['cinco','five'],
+ ['seis','six'],['siete','seven'],['ocho','eight'],['nueve','nine'],['diez','ten'],
+ ['veinte','twenty'],['cien','one hundred'],['mil','one thousand'],
+ ['el lunes','Monday'],['el martes','Tuesday'],['el miércoles','Wednesday'],['el jueves','Thursday'],
+ ['el viernes','Friday'],['el sábado','Saturday'],['el domingo','Sunday'],
+ ['la hora','the hour / time'],['la semana','the week'],['el mes','the month'],['el año','the year'],
+ ['el fin de semana','the weekend'],['temprano','early'],['tarde','late'],
+ ['rojo','red'],['azul','blue'],['verde','green'],['amarillo','yellow'],
+ ['negro','black'],['blanco','white'],['naranja','orange'],
+ ['el padre','the father'],['la madre','the mother'],['el hermano','the brother'],['la hermana','the sister'],
+ ['el hijo','the son'],['la hija','the daughter'],['el abuelo','the grandfather'],['la abuela','the grandmother'],
+ ['el esposo / el marido','the husband'],['la esposa','the wife'],
+ ['la cabeza','the head'],['la mano','the hand'],['el ojo','the eye'],['el corazón','the heart'],
+ ['enfermo','sick'],['el dolor','the pain'],
+ ['el pan','the bread'],['la leche','the milk'],['el café','the coffee'],['la cerveza','the beer'],
+ ['el vino','the wine'],['la carne','the meat'],['el pollo','the chicken'],['el pescado','the fish'],
+ ['la fruta','the fruit'],['la verdura','the vegetable'],['el desayuno','the breakfast'],
+ ['el almuerzo','the lunch'],['la cena','the dinner'],['la cuenta','the bill / check'],
+ ['el aeropuerto','the airport'],['el tren','the train'],['el coche / el carro','the car'],
+ ['el autobús','the bus'],['la calle','the street'],['la playa','the beach'],['el hotel','the hotel'],
+ ['el baño','the bathroom'],['la tienda','the store'],['el dinero','the money'],
+ ['el boleto / el billete','the ticket'],['el viaje','the trip'],
+ ['dar','to give'],['decir','to say / tell'],['ver','to see'],['oír','to hear'],['escuchar','to listen'],
+ ['leer','to read'],['escribir','to write'],['abrir','to open'],['cerrar','to close'],
+ ['empezar','to begin'],['terminar','to finish'],['buscar','to look for'],['encontrar','to find'],
+ ['pensar','to think'],['creer','to believe'],['sentir','to feel'],['dormir','to sleep'],
+ ['despertarse','to wake up'],['llegar','to arrive'],['salir','to leave / go out'],['volver','to return'],
+ ['llevar','to carry / wear'],['poner','to put'],['tomar','to take / drink'],['jugar','to play'],
+ ['ganar','to win / earn'],['perder','to lose'],['pagar','to pay'],['esperar','to wait / hope'],
+ ['recordar','to remember'],['olvidar','to forget'],['aprender','to learn'],['enseñar','to teach'],
+ ['viajar','to travel'],['cocinar','to cook'],['caminar','to walk'],['correr','to run'],
+ ['conducir','to drive'],['amar','to love'],['odiar','to hate'],
+ ['feliz','happy'],['triste','sad'],['cansado','tired'],['fácil','easy'],['difícil','difficult'],
+ ['rápido','fast'],['lento','slow'],['caro','expensive'],['barato','cheap'],['caliente','hot'],
+ ['frío','cold'],['bonito / hermoso','beautiful'],['feo','ugly'],['fuerte','strong'],['débil','weak'],
+ ['importante','important'],['mismo','same'],['diferente','different'],['mejor','better'],['peor','worse'],
+ ['pero','but'],['también','also'],['tampoco','neither / not either'],['entonces','then / so'],
+ ['aunque','although'],['todavía','still / yet'],['ya','already'],['quizás','maybe'],
+ ['juntos','together'],['solo','alone / only'],['muy','very'],['casi','almost'],
+ ['cada','each / every'],['todo','everything / all'],['nada','nothing'],['algo','something'],
+ ['alguien','someone'],['nadie','nobody'],
+ ['¿qué hora es?','what time is it?'],['de nada','you’re welcome'],['lo siento','I’m sorry'],
+ ['perdón / con permiso','excuse me'],['¡salud!','cheers / bless you'],['claro','of course'],
+ ['vale / está bien','okay / alright'],['no importa','it doesn’t matter'],
+ ['¿cómo se dice...?','how do you say...?'],['¿qué significa?','what does it mean?'],
+ ['tengo que irme','I have to go'],['hace calor','it’s hot (weather)'],['hace frío','it’s cold (weather)'],
+ ['estoy de acuerdo','I agree'],['buena suerte','good luck'],['¡cuidado!','careful!'],['a menudo','often'],
 ];
 
 /* ---------- STATE ---------- */
@@ -272,13 +340,28 @@ function load(){
   let s;
   try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ s = {}; }
   s.currentLevel = s.currentLevel || 1;
-  s.done = s.done || {};            // curriculum item ids
-  s.ratings = s.ratings || {};      // resource id -> 1..5
-  s.notes = s.notes || {};          // resource id -> text
-  s.log = s.log || [];              // {d, min, note}
-  s.goal = s.goal || 30;            // minutes/day
-  if (!s.cards) s.cards = SEED_CARDS.map((c,i)=>({id:'s'+i, f:c[0], b:c[1], iv:0, ease:2.5, due:TODAY(), reps:0}));
+  s.done = s.done || {};
+  s.ratings = s.ratings || {};
+  s.notes = s.notes || {};
+  s.log = s.log || [];
+  s.goal = s.goal || 30;
+  const seedAll = [];
+  SEED_CARDS.forEach((c,i)=>{
+    seedAll.push({id:'s'+i, f:c[0], b:c[1], dir:'f'});
+    seedAll.push({id:'r'+i, f:c[1], b:c[0], dir:'r'});
+  });
+  if (!s.cards) s.cards = [];
+  const have = new Set(s.cards.map(c=>c.id));
+  seedAll.forEach(x=>{ if (!have.has(x.id)) s.cards.push({...x, iv:0, ease:2.5, due:TODAY(), reps:0}); });
+  s.cards.forEach(c=>{ if (!c.dir) c.dir='f'; });
   s.quizBest = s.quizBest || 0;
+  s.newSeen = s.newSeen || {d:TODAY(), n:0};
+  s.revLog = s.revLog || {};
+  s.checkpoints = s.checkpoints || {};
+  s.newLimit = (s.newLimit===undefined) ? 20 : s.newLimit;
+  s.tts = (s.tts===undefined) ? true : s.tts;
+  s.typing = (s.typing===undefined) ? true : s.typing;
+  s.lastExport = s.lastExport || null;
   return s;
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -314,7 +397,46 @@ function streak(){
   return n;
 }
 function minutesOn(day){ return S.log.filter(e=>e.d===day).reduce((a,e)=>a+e.min,0); }
-function dueCards(){ return S.cards.filter(c=>c.due<=TODAY()); }
+function newSeenToday(){ if (S.newSeen.d!==TODAY()) S.newSeen={d:TODAY(),n:0}; return S.newSeen.n; }
+function dueCards(){ return S.cards.filter(c=>c.reps>0 && c.due<=TODAY()); }
+function newCards(){ const room=Math.max(0,S.newLimit-newSeenToday()); return S.cards.filter(c=>c.reps===0).slice(0,room); }
+function reviewQueue(){ return [...dueCards(), ...newCards()]; }
+function spanishOf(c){ return c.dir==='r' ? c.b : c.f; }
+function say(txt){
+  if (!S.tts || !window.speechSynthesis) return;
+  try{
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\(.*?\)/g,'').replace(/[¿¡]/g,'').split('/')[0]);
+    u.lang='es-ES'; u.rate=0.9;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+function norm(x){ return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,;:’']/g,'').trim().replace(/^(el|la|los|las|un|una|to)\s+/,'').trim(); }
+function matchAns(typed, answer){
+  const t = norm(typed);
+  if (!t) return false;
+  return String(answer).split('/').some(v=>{
+    const n = norm(v.replace(/\(.*?\)/g,''));
+    if (!n) return false;
+    return n===t || (n.length>4 && (n.includes(t) && t.length>=n.length-2)) || (t.length>4 && t.includes(n));
+  });
+}
+function revOn(day){ return S.revLog[day]||0; }
+function weekDates(offset){
+  const now=new Date(); const dow=(now.getDay()+6)%7;
+  const mon=new Date(now); mon.setDate(now.getDate()-dow-offset*7);
+  const out=[]; for(let i=0;i<7;i++){ const d=new Date(mon); d.setDate(mon.getDate()+i); out.push(d.toISOString().slice(0,10)); }
+  return out;
+}
+function weekStats(offset){
+  const ds=weekDates(offset);
+  return { min: ds.reduce((a,d)=>a+minutesOn(d),0), sess: S.log.filter(e=>ds.includes(e.d)).length, rev: ds.reduce((a,d)=>a+revOn(d),0) };
+}
+function delta(a,b){ const d=a-b; return d>=0 ? `<span style="color:var(--green)">▲ +${d}</span>` : `<span style="color:var(--red)">▼ ${d}</span>`; }
+function needBackup(){
+  if (!S.lastExport) return S.log.length>=3;
+  const days = Math.floor((new Date(TODAY()) - new Date(S.lastExport))/864e5);
+  return days>=14;
+}
 
 /* ---------- ROUTER ---------- */
 const TABS = [['hoy','Hoy'],['curriculum','Curriculum'],['biblioteca','Biblioteca'],['tarjetas','Tarjetas'],['datos','Datos']];
@@ -335,14 +457,19 @@ function render(){
 /* ---------- VIEW: HOY (dashboard) ---------- */
 function viewHoy(){
   const tp = totalProgress(), lp = levelProgress(S.currentLevel);
-  const mins = minutesOn(TODAY()), due = dueCards().length;
+  const mins = minutesOn(TODAY()), due = reviewQueue().length;
   const L = LEVELS[S.currentLevel-1];
   const todo = L.items.map((it,i)=>({it,i})).filter(x=>!S.done[itemId(L.n,x.i)]).slice(0,4);
   const hour = new Date().getHours();
   const greet = hour<12?'Buenos días':hour<19?'Buenas tardes':'Buenas noches';
+  const w = weekStats(0), lw = weekStats(1);
   return `
   <h1>${greet}, DJ</h1>
   <p class="sub">Level ${S.currentLevel} — ${esc(L.name)} · ${lp.done}/${lp.total} tasks done</p>
+
+  ${mins===0 && streak()>0 ? `<div class="banner risk">🔥 Your <b>${streak()}-day streak</b> ends tonight — even 10 minutes keeps it alive.</div>`
+    : (mins>0 && mins<S.goal ? `<div class="banner">⏱️ <b>${S.goal-mins} min to go</b> to hit today's goal — casi, casi.</div>` : '')}
+  ${needBackup() ? `<div class="banner">💾 <b>Back up your progress</b> — it only lives in this browser. <button class="btn sm" onclick="exportData()">Export now</button></div>` : ''}
 
   <div class="grid g4">
     <div class="card"><h3>Streak</h3><div class="big">${streak()}<small> days</small></div></div>
@@ -362,7 +489,7 @@ function viewHoy(){
           <span>${esc(x.it[1])}</span>
           <a href="${RMAP[x.it[0]].url}" target="_blank" style="margin-left:auto;color:var(--accent);text-decoration:none;font-size:.82rem">open ↗</a>
         </div>`).join('')
-        : `<p class="muted">Level ${S.currentLevel} complete — go set Level ${Math.min(8,S.currentLevel+1)} as current in the Curriculum tab. 🎉</p>`}
+        : `<p class="muted">Level ${S.currentLevel} tasks complete — take the checkpoint in the Curriculum tab to advance. 🎉</p>`}
       ${due?`<div class="today-item"><span class="dot" style="background:var(--purple)"></span><span>Review ${due} flashcards</span><a href="#" onclick="nav('tarjetas');return false" style="margin-left:auto;color:var(--accent);text-decoration:none;font-size:.82rem">start ↗</a></div>`:''}
     </div>
 
@@ -377,6 +504,13 @@ function viewHoy(){
         ${S.log.slice(-5).reverse().map(e=>`<div class="today-item"><span class="dot" style="background:var(--green)"></span><span>${e.d} — ${e.min} min${e.note?' · '+esc(e.note):''}</span></div>`).join('') || '<p class="muted">No sessions logged yet. Even 10 minutes counts.</p>'}
       </div>
     </div>
+  </div>
+
+  <h2>This week vs last week</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Minutes</h3><div class="big">${w.min}</div><p class="muted" style="margin-top:6px">${delta(w.min,lw.min)} vs last week (${lw.min})</p></div>
+    <div class="card"><h3>Sessions</h3><div class="big">${w.sess}</div><p class="muted" style="margin-top:6px">${delta(w.sess,lw.sess)} vs last week (${lw.sess})</p></div>
+    <div class="card"><h3>Cards reviewed</h3><div class="big">${w.rev}</div><p class="muted" style="margin-top:6px">${delta(w.rev,lw.rev)} vs last week (${lw.rev})</p></div>
   </div>
 
   <h2>Last 14 days</h2>
@@ -404,23 +538,26 @@ function logSession(){
   save(); render(); toast(`Logged ${min} min 🔥`);
 }
 
-/* ---------- VIEW: CURRICULUM ---------- */
+/* ---------- VIEW: CURRICULUM + CHECKPOINTS ---------- */
 let openLevel = null;
+let chk = null;
 function viewCurriculum(){
+  if (chk) return viewCheckpoint();
   if (openLevel===null) openLevel = S.currentLevel;
   const tp = totalProgress();
   return `
   <h1>The Curriculum</h1>
-  <p class="sub">8 levels, ~45 tasks, every one free or already in your subscriptions. ${tp.done}/${tp.total} done (${tp.pct}%).</p>
+  <p class="sub">8 levels, ~45 tasks, every one free or already in your subscriptions. ${tp.done}/${tp.total} done (${tp.pct}%). Pass a level's checkpoint to prove you're ready to advance.</p>
   <div class="bar" style="margin-bottom:22px"><i style="width:${tp.pct}%"></i></div>
   ${LEVELS.map(L=>{
     const p = levelProgress(L.n);
     const isCur = S.currentLevel===L.n;
+    const cp = S.checkpoints[L.n];
     return `
     <div class="level ${isCur?'current':''} ${openLevel===L.n?'open':''}">
       <div class="lvl-head" onclick="toggleLevel(${L.n})">
         <div class="lvl-num">${L.n}</div>
-        <div><h4>${esc(L.name)} ${isCur?'<span class="tag babbel">current</span>':''}</h4><p>${esc(L.sub)}</p></div>
+        <div><h4>${esc(L.name)} ${isCur?'<span class="tag babbel">current</span>':''} ${cp&&cp.passed?'<span class="tag free">✓ checkpoint passed</span>':''}</h4><p>${esc(L.sub)}</p></div>
         <div class="lvl-meta">${p.done}/${p.total}<div class="bar" style="width:90px"><i style="width:${p.pct}%"></i></div></div>
       </div>
       <div class="lvl-body">
@@ -432,7 +569,10 @@ function viewCurriculum(){
             <span class="tag ${r.via}">${VIA_LABEL[r.via]}</span></div>
           </div>`;
         }).join('')}
-        ${!isCur?`<div style="padding-top:12px"><button class="btn ghost sm" onclick="setLevel(${L.n})">Set as my current level</button></div>`:''}
+        <div style="padding-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn sm" onclick="startCheckpoint(${L.n})">🎯 ${cp&&cp.passed?`Retake checkpoint (best ${cp.score}/10)`:`Take the Level ${L.n} checkpoint`}</button>
+          ${!isCur?`<button class="btn ghost sm" onclick="setLevel(${L.n})">Set as my current level</button>`:''}
+        </div>
       </div>
     </div>`;
   }).join('')}`;
@@ -443,6 +583,107 @@ function toggleTask(id){
   save(); render();
 }
 function setLevel(n){ S.currentLevel=n; save(); render(); toast('Level '+n+' set as current'); }
+
+function startCheckpoint(n){
+  const pairs = S.cards.filter(c=>c.dir==='f');
+  const pool = [...pairs].sort(()=>Math.random()-.5).slice(0,10).map(c=>({f:c.f, b:c.b}));
+  chk = {lvl:n, stage:'cando', cando:CANDO[n].map(()=>false), pool, idx:0, score:0, picked:null, hit:null, typed:null};
+  tab='curriculum'; render(); window.scrollTo(0,0);
+}
+function candoToggle(i){ chk.cando[i]=!chk.cando[i]; render(); }
+function chkCheckTyped(){
+  const el=document.getElementById('chkIn');
+  chk.typed = el?el.value:'';
+  chk.hit = matchAns(chk.typed, chk.pool[chk.idx].f);
+  if (chk.hit) chk.score++;
+  say(chk.pool[chk.idx].f);
+  render();
+}
+function chkNext(){ chk.idx++; chk.picked=null; chk.hit=null; chk.typed=null; render(); }
+function viewCheckpoint(){
+  const n = chk.lvl;
+  if (chk.stage==='cando'){
+    return `
+    <h1>Level ${n} Checkpoint — ${esc(LEVELS[n-1].name)}</h1>
+    <p class="sub">Part 1: honestly check what you can do (need 4 of 5). Part 2: a 10-word vocab test (need 8 of 10). Pass both to earn the badge.</p>
+    <div class="card">
+      ${CANDO[n].map((s,i)=>`<div class="task"><input type="checkbox" ${chk.cando[i]?'checked':''} onchange="candoToggle(${i})"><div class="t-name">${s}</div></div>`).join('')}
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn" onclick="chk.stage='quiz';render()">Continue to the vocab test →</button>
+      <button class="btn ghost" onclick="chk=null;render()">Cancel</button>
+    </div>`;
+  }
+  if (chk.stage==='quiz'){
+    if (chk.idx>=chk.pool.length){
+      const candoOk = chk.cando.filter(Boolean).length>=4;
+      const quizOk = chk.score>=8;
+      chk.stage='done'; chk.passed = candoOk && quizOk;
+      if (chk.passed){
+        const prev = S.checkpoints[n];
+        S.checkpoints[n] = {passed:true, score:Math.max(chk.score, prev?prev.score:0), d:TODAY()};
+        save();
+      }
+      render(); return viewCheckpoint();
+    }
+    const c = chk.pool[chk.idx];
+    const typing = n>=4;
+    if (typing){
+      return `
+      <h1>Vocab test <span class="muted" style="font-size:1rem">${chk.idx+1}/10 · score ${chk.score}</span></h1>
+      <p class="sub">Type the Spanish. Accents optional.</p>
+      <div class="fc-stage" style="min-height:180px">
+        <div class="fc-word" style="font-size:1.6rem">${esc(c.b)}</div>
+        ${chk.typed===null
+          ? `<input type="text" id="chkIn" placeholder="en español..." style="max-width:320px;text-align:center" onkeydown="if(event.key==='Enter')chkCheckTyped()">
+             <button class="btn" onclick="chkCheckTyped()">Check</button>`
+          : `<div class="fc-back">${esc(c.f)}</div>
+             <span class="verdict ${chk.hit?'ok':'no'}">${chk.hit?'✓ ¡Correcto!':'✗ You wrote: '+esc(chk.typed||'(nothing)')}</span>
+             <button class="btn" onclick="chkNext()">Next →</button>`}
+      </div>`;
+    }
+    if (!c.opts){
+      const wrong=[...S.cards].filter(x=>x.dir==='f' && x.b!==c.b).sort(()=>Math.random()-.5).slice(0,3).map(x=>x.b);
+      c.opts=[...wrong,c.b].sort(()=>Math.random()-.5);
+    }
+    return `
+    <h1>Vocab test <span class="muted" style="font-size:1rem">${chk.idx+1}/10 · score ${chk.score}</span></h1>
+    <div class="fc-stage" style="min-height:120px;padding:28px"><div class="fc-word">${esc(c.f)}</div></div>
+    <div style="max-width:520px;margin:18px auto 0">
+      ${c.opts.map((o,i)=>{
+        let cls='';
+        if (chk.picked!==null){ if(o===c.b)cls='right'; else if(i===chk.picked&&o!==c.b)cls='wrong'; }
+        return `<button class="quiz-opt ${cls}" onclick="chkPick(${i})">${esc(o)}</button>`;
+      }).join('')}
+      ${chk.picked!==null?`<button class="btn" style="width:100%" onclick="chkNext()">Next →</button>`:''}
+    </div>`;
+  }
+  const candoN = chk.cando.filter(Boolean).length;
+  return `
+  <h1>${chk.passed?'🏆 Level '+n+' checkpoint passed!':'Not yet — Level '+n+' checkpoint'}</h1>
+  <p class="sub">Can-do: ${candoN}/5 ${candoN>=4?'✓':'(need 4)'} · Vocab: ${chk.score}/10 ${chk.score>=8?'✓':'(need 8)'}</p>
+  <div class="card" style="max-width:560px">
+    ${chk.passed
+      ? `<p style="line-height:1.7">You've proven Level ${n}. ${n<8?`Time to move up — that's how you keep growing.`:'That was the last level. Increíble.'}</p>
+         <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+           ${n<8?`<button class="btn" onclick="chk=null;setLevel(${n+1})">Advance to Level ${n+1} →</button>`:''}
+           <button class="btn ghost" onclick="chk=null;render()">Back to curriculum</button>
+         </div>`
+      : `<p style="line-height:1.7">${candoN<4?'Be honest with the can-do list — if fewer than 4 feel true, spend more time on this level\'s tasks. ':''}${chk.score<8?'Drill the Tarjetas daily and retake in a few days. ':''}Consistency beats intensity.</p>
+         <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+           <button class="btn" onclick="startCheckpoint(${n})">Retake now</button>
+           <button class="btn ghost" onclick="chk=null;render()">Back to curriculum</button>
+         </div>`}
+  </div>`;
+}
+function chkPick(i){
+  if (chk.picked!==null) return;
+  const c=chk.pool[chk.idx];
+  chk.picked=i;
+  if (c.opts[i]===c.b) chk.score++;
+  say(c.f);
+  render();
+}
 
 /* ---------- VIEW: BIBLIOTECA ---------- */
 let q='', fVia='', fLvl=0;
@@ -486,16 +727,17 @@ function note(id,v){ S.notes[id]=v.trim(); if(!S.notes[id]) delete S.notes[id]; 
 /* ---------- VIEW: TARJETAS ---------- */
 let session=null, quiz=null;
 function viewTarjetas(){
-  const due = dueCards();
+  const queue = reviewQueue();
   if (quiz) return viewQuiz();
   if (session) return viewReview();
+  const learned = S.cards.filter(c=>c.reps>0).length;
   return `
   <h1>Tarjetas</h1>
-  <p class="sub">Built-in spaced repetition. ${S.cards.length} cards in your deck · <b style="color:var(--accent)">${due.length} due now</b>.</p>
+  <p class="sub">Spaced repetition with audio, typing, and reverse (EN→ES) cards. ${S.cards.length} cards · ${learned} learned · <b style="color:var(--accent)">${queue.length} to review now</b> (${dueCards().length} due + ${newCards().length} new).</p>
   <div class="grid g3">
     <div class="card" style="text-align:center">
-      <h3>Review</h3><div class="big">${due.length}</div><p class="muted" style="margin:6px 0 14px">cards due</p>
-      <button class="btn" ${due.length?'':'disabled style="opacity:.4"'} onclick="startReview()">Start review</button>
+      <h3>Review</h3><div class="big">${queue.length}</div><p class="muted" style="margin:6px 0 14px">cards ready</p>
+      <button class="btn" ${queue.length?'':'disabled style="opacity:.4"'} onclick="startReview()">Start review</button>
     </div>
     <div class="card" style="text-align:center">
       <h3>Quiz</h3><div class="big">${S.quizBest}<small>/10</small></div><p class="muted" style="margin:6px 0 14px">best score</p>
@@ -505,55 +747,96 @@ function viewTarjetas(){
       <h3>Add a card</h3>
       <label>Spanish</label><input type="text" id="cf" placeholder="la biblioteca">
       <label style="margin-top:8px">English</label><input type="text" id="cb" placeholder="the library">
-      <button class="btn sm" style="margin-top:10px" onclick="addCard()">Add</button>
+      <button class="btn sm" style="margin-top:10px" onclick="addCard()">Add (creates both directions)</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Study settings</h3>
+    <div class="row">
+      <div style="max-width:160px"><label>New cards per day</label><input type="number" min="0" value="${S.newLimit}" onchange="S.newLimit=Math.max(0,parseInt(this.value,10)||0);save();render()"></div>
+      <div style="flex:2;padding-bottom:4px">
+        <span class="chip ${S.tts?'on':''}" onclick="S.tts=!S.tts;save();render()">🔊 Audio ${S.tts?'on':'off'}</span>
+        <span class="chip ${S.typing?'on':''}" onclick="S.typing=!S.typing;save();render()">⌨️ Type answers ${S.typing?'on':'off'}</span>
+      </div>
     </div>
   </div>
   <h2>Deck</h2>
   <div class="card" style="max-height:340px;overflow:auto">
-    ${S.cards.map(c=>`<div class="today-item"><span>${esc(c.f)}</span><span class="muted" style="margin-left:auto">${esc(c.b)} · due ${c.due<=TODAY()?'<b style="color:var(--accent)">now</b>':c.due}</span></div>`).join('')}
+    ${S.cards.slice(0,400).map(c=>`<div class="today-item"><span class="tag ${c.dir==='r'?'app':'lvl'}" style="flex-shrink:0">${c.dir==='r'?'EN→ES':'ES→EN'}</span><span>${esc(c.f)}</span><span class="muted" style="margin-left:auto">${esc(c.b)} · ${c.reps===0?'new':(c.due<=TODAY()?'<b style="color:var(--accent)">due</b>':c.due)}</span></div>`).join('')}
   </div>`;
 }
 function startReview(){
-  session = {queue: dueCards().slice(0,25), idx:0, shown:false, done:0};
+  session = {queue: reviewQueue().slice(0,40), idx:0, shown:false, done:0, typed:null, hit:null};
+  const c = session.queue[0];
+  if (c && c.dir!=='r') say(spanishOf(c));
   render();
+}
+function reveal(){
+  session.shown = true;
+  const c = session.queue[session.idx];
+  if (c && c.dir==='r') say(spanishOf(c));
+  render();
+}
+function checkTyped(){
+  const el = document.getElementById('typeIn');
+  session.typed = el ? el.value : '';
+  const c = session.queue[session.idx];
+  session.hit = matchAns(session.typed, c.b);
+  reveal();
 }
 function viewReview(){
   const c = session.queue[session.idx];
-  if (!c){ const n=session.done; session=null; return `<h1>¡Bien hecho!</h1><p class="sub">Reviewed ${n} cards.</p><button class="btn" onclick="nav('tarjetas')">Back</button>`; }
+  if (!c){ const n=session.done; session=null; return `<h1>¡Bien hecho!</h1><p class="sub">Reviewed ${n} cards. Vuelve mañana.</p><button class="btn" onclick="nav('tarjetas')">Back</button>`; }
+  const isNew = c.reps===0;
   return `
   <h1>Review <span class="muted" style="font-size:1rem">${session.idx+1} / ${session.queue.length}</span></h1>
   <div class="fc-stage">
-    <div class="fc-word">${esc(c.f)}</div>
-    ${session.shown ? `<div class="fc-back">${esc(c.b)}</div>
-      <div class="fc-grades">
-        <button class="btn ghost" style="color:var(--red)" onclick="grade(0)">Again</button>
-        <button class="btn ghost" onclick="grade(1)">Hard</button>
-        <button class="btn ghost" style="color:var(--green)" onclick="grade(2)">Good</button>
-        <button class="btn" onclick="grade(3)">Easy</button>
-      </div>`
-    : `<button class="btn" onclick="session.shown=true;render()">Show answer</button>`}
+    <div>${isNew?'<span class="tag free">new</span> ':''}<span class="tag ${c.dir==='r'?'app':'lvl'}">${c.dir==='r'?'EN→ES':'ES→EN'}</span></div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="fc-word">${esc(c.f)}</div>
+      <button class="speak" title="Listen" onclick="say(spanishOf(session.queue[session.idx]))">🔊</button>
+    </div>
+    ${session.shown
+      ? `<div class="fc-back">${esc(c.b)}</div>
+        ${session.typed!==null?`<span class="verdict ${session.hit?'ok':'no'}">${session.hit?'✓ ¡Correcto!':'✗ You wrote: '+esc(session.typed||'(nothing)')}</span>`:''}
+        <div class="fc-grades">
+          <button class="btn ghost" style="color:var(--red)" onclick="grade(0)">Again</button>
+          <button class="btn ghost" onclick="grade(1)">Hard</button>
+          <button class="btn ghost" style="color:var(--green)" onclick="grade(2)">Good</button>
+          <button class="btn" onclick="grade(3)">Easy</button>
+        </div>`
+      : (S.typing
+        ? `<input type="text" id="typeIn" placeholder="type in ${c.dir==='r'?'Spanish':'English'}..." style="max-width:320px;text-align:center" onkeydown="if(event.key==='Enter')checkTyped()">
+           <div class="fc-grades"><button class="btn" onclick="checkTyped()">Check</button><button class="btn ghost" onclick="reveal()">Just show it</button></div>`
+        : `<button class="btn" onclick="reveal()">Show answer</button>`)}
   </div>
   <p class="muted" style="margin-top:12px;text-align:center"><a href="#" onclick="session=null;render();return false" style="color:var(--muted)">End session</a></p>`;
 }
 function grade(g){
   const c = session.queue[session.idx];
   const addDays = d => { const x=new Date(); x.setDate(x.getDate()+d); return x.toISOString().slice(0,10); };
+  if (c.reps===0){ newSeenToday(); S.newSeen.n++; }
   if (g===0){ c.iv=0; c.ease=Math.max(1.3,c.ease-0.15); c.due=TODAY(); session.queue.push(c); }
   else if (g===1){ c.iv=Math.max(1,Math.round(c.iv*1.2)||1); c.ease=Math.max(1.3,c.ease-0.05); c.due=addDays(c.iv); }
   else if (g===2){ c.iv = c.iv<1?1:Math.round(c.iv*c.ease); c.due=addDays(c.iv); }
   else { c.iv = c.iv<1?3:Math.round(c.iv*c.ease*1.4); c.ease=c.ease+0.1; c.due=addDays(c.iv); }
   c.reps++;
-  session.done++; session.idx++; session.shown=false;
+  S.revLog[TODAY()] = (S.revLog[TODAY()]||0)+1;
+  session.done++; session.idx++; session.shown=false; session.typed=null; session.hit=null;
+  const nx = session.queue[session.idx];
+  if (nx && nx.dir!=='r') say(spanishOf(nx));
   save(); render();
 }
 function addCard(){
   const f=document.getElementById('cf').value.trim(), b=document.getElementById('cb').value.trim();
   if (!f||!b) return toast('Fill both sides');
-  S.cards.push({id:'u'+Date.now(), f, b, iv:0, ease:2.5, due:TODAY(), reps:0});
-  save(); render(); toast('Card added');
+  const ts=Date.now();
+  S.cards.push({id:'u'+ts, f, b, dir:'f', iv:0, ease:2.5, due:TODAY(), reps:0});
+  S.cards.push({id:'ur'+ts, f:b, b:f, dir:'r', iv:0, ease:2.5, due:TODAY(), reps:0});
+  save(); render(); toast('Card added (both directions)');
 }
 function startQuiz(){
-  const pool=[...S.cards].sort(()=>Math.random()-.5).slice(0,10);
+  const pool=[...S.cards].filter(c=>c.dir==='f').sort(()=>Math.random()-.5).slice(0,10);
   quiz={pool, idx:0, score:0, picked:null};
   render();
 }
@@ -566,12 +849,17 @@ function viewQuiz(){
   }
   const c=qz.pool[qz.idx];
   if (!c.opts){
-    const wrong=[...S.cards].filter(x=>x.id!==c.id).sort(()=>Math.random()-.5).slice(0,3).map(x=>x.b);
+    const wrong=[...S.cards].filter(x=>x.dir==='f' && x.id!==c.id).sort(()=>Math.random()-.5).slice(0,3).map(x=>x.b);
     c.opts=[...wrong,c.b].sort(()=>Math.random()-.5);
   }
   return `
   <h1>Quiz <span class="muted" style="font-size:1rem">${qz.idx+1}/10 · score ${qz.score}</span></h1>
-  <div class="fc-stage" style="min-height:120px;padding:28px"><div class="fc-word">${esc(c.f)}</div></div>
+  <div class="fc-stage" style="min-height:120px;padding:28px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="fc-word">${esc(c.f)}</div>
+      <button class="speak" title="Listen" onclick="say(quiz.pool[quiz.idx].f)">🔊</button>
+    </div>
+  </div>
   <div style="max-width:520px;margin:18px auto 0">
     ${c.opts.map((o,i)=>{
       let cls='';
@@ -592,16 +880,20 @@ function pick(i){
 /* ---------- VIEW: DATOS ---------- */
 function viewDatos(){
   const totalMin = S.log.reduce((a,e)=>a+e.min,0);
+  const totalRev = Object.values(S.revLog).reduce((a,n)=>a+n,0);
+  const passed = Object.values(S.checkpoints).filter(c=>c.passed).length;
   return `
   <h1>Datos & Settings</h1>
-  <p class="sub">Your data lives in this browser (localStorage). Export a backup regularly — it’s one click.</p>
+  <p class="sub">Your data lives in this browser (localStorage). Export a backup regularly — you'll get a reminder if you forget.</p>
   <div class="grid g2">
     <div class="card">
       <h3>Stats</h3>
       <p style="line-height:2">Total study time: <b>${Math.floor(totalMin/60)}h ${totalMin%60}m</b><br>
       Sessions logged: <b>${S.log.length}</b><br>
       Curriculum tasks done: <b>${totalProgress().done}/${totalProgress().total}</b><br>
-      Cards in deck: <b>${S.cards.length}</b> · reviews done: <b>${S.cards.reduce((a,c)=>a+c.reps,0)}</b></p>
+      Checkpoints passed: <b>${passed}/8</b><br>
+      Cards in deck: <b>${S.cards.length}</b> · reviews done: <b>${totalRev}</b><br>
+      Last backup: <b>${S.lastExport||'never'}</b></p>
     </div>
     <div class="card">
       <h3>Daily goal</h3>
@@ -629,6 +921,8 @@ function exportData(){
   a.href=URL.createObjectURL(blob);
   a.download='la-biblioteca-backup-'+TODAY()+'.json';
   a.click();
+  S.lastExport = TODAY();
+  save(); render();
   toast('Backup downloaded');
 }
 function importData(inp){
